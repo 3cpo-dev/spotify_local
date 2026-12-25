@@ -15,6 +15,7 @@ Downloaded files will be saved to the `./Songs` directory. You can change this i
 
 - Python 3.8 or higher
 - ffmpeg (required for audio conversion)
+- Deno (YouTube needs it to solve download challenges): `brew install deno` on macOS, or `spotdl --download-deno`
 
 ### Install ffmpeg
 
@@ -113,5 +114,7 @@ Supported links: tracks, albums, and playlists you or other users created.
 - **Daily Mix, Radio, Discover Weekly or Spotify editorial playlists** (IDs starting `37i9dQZF`):
   Spotify's API blocks these, so the script skips them. Copy the songs into a playlist of your own
   (⋯ > Add to other playlist > New playlist) and use that link.
+- **"Some YouTube downloads require Deno"**: install Deno (see Prerequisites).
+- **"No results found" for DJ-mix tracks ending in "- Mixed"**: the script retries automatically without the tag.
 - **`invalid_client`**: the Client ID or Secret in `.env` is wrong. Copy them again.
 - **Rate limit (429)**: wait a while before trying again.

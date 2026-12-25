@@ -8,6 +8,7 @@ Usage:
     python spotify_downloader.py --update             # upgrade spotdl + yt-dlp
 """
 import argparse
+import dataclasses
 import os
 import re
 import subprocess
@@ -27,6 +28,9 @@ CREDENTIAL = re.compile(r"^[0-9a-f]{32}$")
 # Playlists made by Spotify (Daily Mix, Radio, Discover Weekly, editorial lists)
 # all have IDs starting with this prefix, and Spotify's API refuses them.
 SPOTIFY_GENERATED_PREFIX = "37i9dQZF"
+# DJ-mix compilations tag tracks like "Song (Remix) - Mixed"; YouTube rarely has
+# that exact title, so failed songs are retried with the tag removed.
+MIX_TAG = re.compile(r"\s*(?:-\s*|[(\[]\s*)(?:mixed|mix cut)(?:\s+version)?\s*[)\]]?\s*$", re.IGNORECASE)
 
 
 def fail(message):
@@ -131,9 +135,17 @@ def download(urls, threads):
 
     print(f"\nDownloading {len(songs)} song(s) with {threads} parallel downloads...")
     results = spotdl.download_songs(songs)
-
     saved = [path for _, path in results if path]
     failed = [song for song, path in results if not path]
+
+    retry = [dataclasses.replace(song, name=MIX_TAG.sub("", song.name))
+             for song in failed if MIX_TAG.search(song.name)]
+    if retry:
+        print(f"\nRetrying {len(retry)} song(s) without the 'Mixed' tag...")
+        spotdl.downloader.errors.clear()
+        retried = {song.url: path for song, path in spotdl.download_songs(retry)}
+        saved += [path for path in retried.values() if path]
+        failed = [song for song in failed if not retried.get(song.url)]
     for song in failed:
         print(f"FAILED: {song.display_name}")
     if failed:
