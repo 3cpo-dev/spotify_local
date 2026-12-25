@@ -1,2 +1,5 @@
-spotdl>=4.2.0
-python-dotenv>=1.0.0
+# Minimum versions known to work (Dec 2026). YouTube changes often break older
+# versions; if downloads start failing run: python spotify_downloader.py --update
+spotdl>=4.6.0
+yt-dlp[default]>=2026.12.12
+python-dotenv>=1.1.0
